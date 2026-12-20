@@ -1,0 +1,9 @@
+{application, morse,
+ [{description, "Converts text to Morse code and back, and plays it as tones"},
+  {vsn, "1.0.0"},
+  {registered, []},
+  {applications, [kernel, stdlib]},
+  {env, []},
+  {modules, []},
+  {licenses, ["MIT"]},
+  {links, [{"Java original", "https://github.com/Samoan-Radio-Shack/morse"}]}]}.

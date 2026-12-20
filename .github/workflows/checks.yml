@@ -1,0 +1,44 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          otp-version: '29'
+          rebar3-version: '3.28'
+      - run: rebar3 eunit
+      - run: rebar3 escriptize
+      - name: Run it
+        run: escript _build/default/bin/morse encode "Hello World"
+
+  # setup-beam doesn't install Erlang on macOS, so this job takes Homebrew's.
+  macos:
+    name: test (macos-latest)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: brew install erlang rebar3
+      - run: rebar3 eunit
+      - run: rebar3 escriptize
+      - name: Run it
+        run: _build/default/bin/morse encode "Hello World"
